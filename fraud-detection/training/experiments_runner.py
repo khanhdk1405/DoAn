@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import time
 import sys
@@ -91,20 +92,25 @@ def run_experiment(seed: int, n_iter: int = 8) -> dict[str, Any]:
 
 
 def main(runs: int = 3) -> None:
+    parser = argparse.ArgumentParser(description="Run randomized tuning experiments and append results to tuning_history.jsonl")
+    parser.add_argument("--runs", type=int, default=runs, help="Number of experiment runs to execute")
+    parser.add_argument("--n_iter", type=int, default=6, help="n_iter for RandomizedSearchCV per run")
+    args = parser.parse_args()
+
     PATHS.models_dir.mkdir(parents=True, exist_ok=True)
     out_file = PATHS.models_dir / "tuning_history.jsonl"
 
     results = []
-    for i in range(runs):
+    for i in range(args.runs):
         seed = 42 + i
-        print(f"Running experiment {i+1}/{runs} with seed={seed}...", flush=True)
-        res = run_experiment(seed, n_iter=6)
+        print(f"Running experiment {i+1}/{args.runs} with seed={seed} (n_iter={args.n_iter})...", flush=True)
+        res = run_experiment(seed, n_iter=args.n_iter)
         results.append(res)
         # append to file
         with out_file.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(res, ensure_ascii=True) + "\n")
 
-    print(json.dumps({"runs": runs, "results": results}, indent=2, ensure_ascii=True))
+    print(json.dumps({"runs": args.runs, "results": results}, indent=2, ensure_ascii=True))
 
 
 if __name__ == "__main__":
