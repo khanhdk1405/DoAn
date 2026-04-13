@@ -1,19 +1,30 @@
+version: "3.8"
+
 services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.1
+    container_name: aml-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
   kafka:
-    image: bitnami/kafka:3.6
+    image: confluentinc/cp-kafka:7.4.1
     container_name: aml-kafka
+    depends_on:
+      - zookeeper
     ports:
       - "9092:9092"
     environment:
-      - KAFKA_CFG_NODE_ID=1
-      - KAFKA_CFG_PROCESS_ROLES=controller,broker
-      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
-      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
-      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
-      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
-      - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=true
-      - ALLOW_PLAINTEXT_LISTENER=yes
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
 
   neo4j:
     image: neo4j:5.20
@@ -25,6 +36,7 @@ services:
       - NEO4J_AUTH=neo4j/password123
     volumes:
       - neo4j-data:/data
+
   app:
     build:
       context: ..
@@ -35,55 +47,8 @@ services:
     volumes:
       - ..:/app:cached
     depends_on:
-      services:
-        zookeeper:
-          image: confluentinc/cp-zookeeper:7.4.1
-          container_name: aml-zookeeper
-          environment:
-            ZOOKEEPER_CLIENT_PORT: 2181
-            ZOOKEEPER_TICK_TIME: 2000
-          ports:
-            - "2181:2181"
+      - neo4j
+      - kafka
 
-        kafka:
-          image: confluentinc/cp-kafka:7.4.1
-          container_name: aml-kafka
-          depends_on:
-            - zookeeper
-          ports:
-            - "9092:9092"
-          environment:
-            KAFKA_BROKER_ID: 1
-            KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
-            KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
-            KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
-            KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-            KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-            KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-
-        neo4j:
-          image: neo4j:5.20
-          container_name: aml-neo4j
-          ports:
-            - "7474:7474"
-            - "7687:7687"
-          environment:
-            - NEO4J_AUTH=neo4j/password123
-          volumes:
-            - neo4j-data:/data
-
-        app:
-          build:
-            context: ..
-            dockerfile: Dockerfile
-          container_name: aml-app
-          ports:
-            - "8501:8501"
-          volumes:
-            - ..:/app:cached
-          depends_on:
-            - neo4j
-            - kafka
-
-      volumes:
-        neo4j-data:
+volumes:
+  neo4j-data:

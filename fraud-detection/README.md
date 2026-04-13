@@ -105,3 +105,55 @@ docker compose -f docker/docker-compose.yml up --build
 ```
 
 The dashboard will be available at `http://localhost:8501` once the container is up.
+
+## Recommended local Docker workflow (quick)
+
+1. Build the Streamlit app image (run from `fraud-detection`):
+
+```bash
+docker build -t aml-demo:latest .
+```
+
+2. Start the full stack (Zookeeper, Kafka, Neo4j, app):
+
+```bash
+docker compose -f docker/docker-compose.yml up --build -d
+```
+
+3. Check service status (example):
+
+```bash
+docker ps --filter name=aml- -a
+docker logs aml-app --tail 200
+```
+
+4. Run the end-to-end demo (inside container or locally):
+
+```bash
+# locally (recommended during development)
+python run_demo.py
+
+# inside the container (if you prefer):
+docker exec -it aml-app bash -c "python run_demo.py"
+```
+
+## Running tuning experiments
+
+Use the experiments runner to execute several randomized tuning runs and append results to `artifacts/models/tuning_history.jsonl`:
+
+```bash
+python training/experiments_runner.py
+```
+
+The output file `artifacts/models/tuning_history.jsonl` contains one JSON result per line.
+
+## Notes
+- `.gitignore` excludes `fraud-detection/artifacts/` so model artifacts and large outputs are not committed by default.
+- If you already committed large artifact files, remove them from the index before committing new changes:
+
+```bash
+git rm -r --cached fraud-detection/artifacts || true
+git add .gitignore docker/docker-compose.yml README.md
+git commit -m "chore: update README; add .gitignore; fix docker-compose"
+```
+
