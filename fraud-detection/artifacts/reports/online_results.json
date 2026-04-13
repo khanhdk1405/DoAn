@@ -1,0 +1,237 @@
+{
+  "processed_live_messages": 250,
+  "alert_count": 7,
+  "decision_counts": {
+    "ALLOW": 243,
+    "ALERT_ONLY": 7,
+    "REVIEW": 0,
+    "BLOCK": 0
+  },
+  "latest_results": [
+    {
+      "transfer_id": "TX-002466",
+      "sender_account": "ACC-0025",
+      "receiver_account": "ACC-0048",
+      "score": 0.725249,
+      "decision": "ALERT_ONLY",
+      "alerted": true,
+      "event_time": "2026-01-13 07:08:07"
+    },
+    {
+      "transfer_id": "TX-002467",
+      "sender_account": "ACC-0083",
+      "receiver_account": "ACC-0171",
+      "score": 0.427418,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 07:10:02"
+    },
+    {
+      "transfer_id": "TX-002468",
+      "sender_account": "ACC-0113",
+      "receiver_account": "ACC-0145",
+      "score": 0.191704,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 07:22:36"
+    },
+    {
+      "transfer_id": "TX-002469",
+      "sender_account": "ACC-0106",
+      "receiver_account": "ACC-0200",
+      "score": 0.14,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 07:26:01"
+    },
+    {
+      "transfer_id": "TX-002470",
+      "sender_account": "ACC-0214",
+      "receiver_account": "ACC-0217",
+      "score": 0.192319,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 07:37:22"
+    },
+    {
+      "transfer_id": "TX-002471",
+      "sender_account": "ACC-0191",
+      "receiver_account": "ACC-0103",
+      "score": 0.212319,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 07:40:49"
+    },
+    {
+      "transfer_id": "TX-002472",
+      "sender_account": "ACC-0060",
+      "receiver_account": "ACC-0056",
+      "score": 0.264366,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 07:48:54"
+    },
+    {
+      "transfer_id": "TX-002473",
+      "sender_account": "ACC-0080",
+      "receiver_account": "ACC-0051",
+      "score": 0.262319,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 07:55:19"
+    },
+    {
+      "transfer_id": "TX-002474",
+      "sender_account": "ACC-0064",
+      "receiver_account": "ACC-0234",
+      "score": 0.184304,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 07:58:16"
+    },
+    {
+      "transfer_id": "TX-002475",
+      "sender_account": "ACC-0199",
+      "receiver_account": "ACC-0179",
+      "score": 0.11,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 08:05:08"
+    },
+    {
+      "transfer_id": "TX-002476",
+      "sender_account": "ACC-0027",
+      "receiver_account": "ACC-0014",
+      "score": 0.649971,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 08:08:55"
+    },
+    {
+      "transfer_id": "TX-002477",
+      "sender_account": "ACC-0074",
+      "receiver_account": "ACC-0057",
+      "score": 0.441154,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 08:13:34"
+    },
+    {
+      "transfer_id": "TX-002478",
+      "sender_account": "ACC-0023",
+      "receiver_account": "ACC-0152",
+      "score": 0.280375,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 08:16:20"
+    },
+    {
+      "transfer_id": "TX-002479",
+      "sender_account": "ACC-0133",
+      "receiver_account": "ACC-0054",
+      "score": 0.26,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 08:22:25"
+    },
+    {
+      "transfer_id": "TX-002480",
+      "sender_account": "ACC-0072",
+      "receiver_account": "ACC-0067",
+      "score": 0.381274,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 08:25:43"
+    },
+    {
+      "transfer_id": "TX-002481",
+      "sender_account": "ACC-0071",
+      "receiver_account": "ACC-0230",
+      "score": 0.433067,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 08:28:52"
+    },
+    {
+      "transfer_id": "TX-002482",
+      "sender_account": "ACC-0049",
+      "receiver_account": "ACC-0163",
+      "score": 0.38,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 08:38:22"
+    },
+    {
+      "transfer_id": "TX-002483",
+      "sender_account": "ACC-0059",
+      "receiver_account": "ACC-0182",
+      "score": 0.194023,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 08:47:01"
+    },
+    {
+      "transfer_id": "TX-002484",
+      "sender_account": "ACC-0189",
+      "receiver_account": "ACC-0100",
+      "score": 0.262319,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 08:55:08"
+    },
+    {
+      "transfer_id": "TX-002485",
+      "sender_account": "ACC-0204",
+      "receiver_account": "ACC-0166",
+      "score": 0.192319,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 09:05:39"
+    },
+    {
+      "transfer_id": "TX-002486",
+      "sender_account": "ACC-0223",
+      "receiver_account": "ACC-0218",
+      "score": 0.052319,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 09:17:14"
+    },
+    {
+      "transfer_id": "TX-002487",
+      "sender_account": "ACC-0029",
+      "receiver_account": "ACC-0016",
+      "score": 0.607392,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 09:19:15"
+    },
+    {
+      "transfer_id": "TX-002488",
+      "sender_account": "ACC-0054",
+      "receiver_account": "ACC-0226",
+      "score": 0.192319,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 09:21:00"
+    },
+    {
+      "transfer_id": "TX-002489",
+      "sender_account": "ACC-0126",
+      "receiver_account": "ACC-0069",
+      "score": 0.196434,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 09:35:52"
+    },
+    {
+      "transfer_id": "TX-002490",
+      "sender_account": "ACC-0167",
+      "receiver_account": "ACC-0141",
+      "score": 0.193969,
+      "decision": "ALLOW",
+      "alerted": false,
+      "event_time": "2026-01-13 09:50:07"
+    }
+  ]
+}

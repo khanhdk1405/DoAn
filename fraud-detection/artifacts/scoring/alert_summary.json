@@ -1,0 +1,126 @@
+{
+  "alert_count": 42,
+  "threshold": 0.65,
+  "top_alerts": [
+    {
+      "transfer_id": "TX-001926",
+      "sender_account": "ACC-0029",
+      "receiver_account": "ACC-0040",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-001959",
+      "sender_account": "ACC-0034",
+      "receiver_account": "ACC-0043",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-001992",
+      "sender_account": "ACC-0034",
+      "receiver_account": "ACC-0022",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-001948",
+      "sender_account": "ACC-0032",
+      "receiver_account": "ACC-0014",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-001981",
+      "sender_account": "ACC-0059",
+      "receiver_account": "ACC-0011",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-001970",
+      "sender_account": "ACC-0036",
+      "receiver_account": "ACC-0017",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-002031",
+      "sender_account": "ACC-0030",
+      "receiver_account": "ACC-0045",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-002047",
+      "sender_account": "ACC-0033",
+      "receiver_account": "ACC-0017",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-002014",
+      "sender_account": "ACC-0026",
+      "receiver_account": "ACC-0020",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-002003",
+      "sender_account": "ACC-0026",
+      "receiver_account": "ACC-0046",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-002234",
+      "sender_account": "ACC-0024",
+      "receiver_account": "ACC-0016",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-002212",
+      "sender_account": "ACC-0032",
+      "receiver_account": "ACC-0014",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-002190",
+      "sender_account": "ACC-0026",
+      "receiver_account": "ACC-0038",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-002176",
+      "sender_account": "ACC-0032",
+      "receiver_account": "ACC-0014",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    },
+    {
+      "transfer_id": "TX-002089",
+      "sender_account": "ACC-0022",
+      "receiver_account": "ACC-0011",
+      "score": 1.0,
+      "alert_level": "critical",
+      "is_laundering": 1
+    }
+  ]
+}

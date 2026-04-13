@@ -1,0 +1,21 @@
+{
+  "tuned_model": {
+    "max_depth": 12,
+    "min_samples_leaf": 2,
+    "n_estimators": 200
+  },
+  "test_metrics": {
+    "threshold": 0.5,
+    "precision": 0.9302,
+    "recall": 1.0,
+    "f1": 0.9639,
+    "roc_auc": 0.9996,
+    "pr_auc": 0.9969,
+    "confusion_matrix": {
+      "tn": 293,
+      "fp": 3,
+      "fn": 0,
+      "tp": 40
+    }
+  }
+}
