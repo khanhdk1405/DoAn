@@ -10,6 +10,7 @@ from .feature_engineering import build_feature_frame
 from .graph_store import LocalGraphStore
 from .io_utils import read_json, write_json
 from .modeling import add_split_labels, train_baselines, train_random_forest_model
+from .risk_score import blend_risk_scores
 from .scoring import (
     apply_decision_engine,
     build_online_alert,
@@ -18,6 +19,7 @@ from .scoring import (
     load_threshold_config,
     score_feature_frame,
     score_single_event,
+    load_model_bundle,
 )
 from .schema import TransferEvent
 from .topic import LocalTopic
@@ -102,7 +104,14 @@ def publish_live_dataset(force_regenerate: bool = False) -> dict[str, Any]:
     return {"published_live_messages": published, "live_rows": int(len(live))}
 
 
-def run_online_scoring(max_messages: int | None = None) -> dict[str, Any]:
+def run_online_scoring(max_messages: int | None = None, batch_size: int | None = 32) -> dict[str, Any]:
+    """
+    Run online scoring over the live topic.
+
+    To reduce inference overhead, features are previewed sequentially and events are ingested
+    immediately after previewing. Scoring is performed in batches using the model's
+    `predict_proba` to amortize model overhead while preserving per-event feature semantics.
+    """
     topic = _live_topic()
     graph = _graph_store()
     threshold = float(load_threshold_config()["best_threshold"])
@@ -114,29 +123,58 @@ def run_online_scoring(max_messages: int | None = None) -> dict[str, Any]:
     alert_count = 0
     decision_counts = {"ALLOW": 0, "ALERT_ONLY": 0, "REVIEW": 0, "BLOCK": 0}
 
+    # caching model and feature columns for batch prediction
+    model, model_columns = load_model_bundle()
+
+    events_batch: list[TransferEvent] = []
+    feature_rows: list[dict[str, Any]] = []
+
+    def flush_batch() -> None:
+        nonlocal events_batch, feature_rows, results, alert_count, decision_counts
+        if not feature_rows:
+            return
+        df = pd.DataFrame(feature_rows, columns=model_columns).fillna(0)
+        raw_scores = model.predict_proba(df[model_columns])[:, 1]
+        scores = blend_risk_scores(raw_scores, df)
+
+        for ev, sc in zip(events_batch, scores):
+            alert = build_online_alert(ev, float(sc), threshold)
+            decision = build_online_decision(ev, float(sc))
+            if alert is not None:
+                alert_count += 1
+                graph.record_alert(alert)
+            graph.record_decision(decision)
+            decision_counts[decision.decision] += 1
+            results.append(
+                {
+                    "transfer_id": ev.transfer_id,
+                    "sender_account": ev.sender_account,
+                    "receiver_account": ev.receiver_account,
+                    "score": round(float(sc), 6),
+                    "decision": decision.decision,
+                    "alerted": alert is not None,
+                    "event_time": ev.event_time,
+                }
+            )
+
+        events_batch = []
+        feature_rows = []
+
     for payload in records:
         event = TransferEvent.from_mapping(payload)
+        # preview features based on current graph state (pre-ingest for this event)
         feature_row = graph.preview_features(event)
-        score = score_single_event(feature_row)
-        alert = build_online_alert(event, score, threshold)
-        decision = build_online_decision(event, score)
+        # ingest now so subsequent preview_features see updated graph
         graph.ingest_transfer(event)
-        if alert is not None:
-            alert_count += 1
-            graph.record_alert(alert)
-        graph.record_decision(decision)
-        decision_counts[decision.decision] += 1
-        results.append(
-            {
-                "transfer_id": event.transfer_id,
-                "sender_account": event.sender_account,
-                "receiver_account": event.receiver_account,
-                "score": round(score, 6),
-                "decision": decision.decision,
-                "alerted": alert is not None,
-                "event_time": event.event_time,
-            }
-        )
+
+        events_batch.append(event)
+        feature_rows.append(feature_row)
+
+        if batch_size is not None and len(feature_rows) >= batch_size:
+            flush_batch()
+
+    # flush any remaining items
+    flush_batch()
 
     summary = {
         "processed_live_messages": len(records),

@@ -1,6 +1,6 @@
 services:
   kafka:
-    image: bitnami/kafka:3.7
+    image: bitnami/kafka:3.6
     container_name: aml-kafka
     ports:
       - "9092:9092"
@@ -25,25 +25,6 @@ services:
       - NEO4J_AUTH=neo4j/password123
     volumes:
       - neo4j-data:/data
-
-  spark-master:
-    image: bitnami/spark:3.5
-    container_name: aml-spark-master
-    environment:
-      - SPARK_MODE=master
-    ports:
-      - "8080:8080"
-      - "7077:7077"
-
-  spark-worker:
-    image: bitnami/spark:3.5
-    container_name: aml-spark-worker
-    depends_on:
-      - spark-master
-    environment:
-      - SPARK_MODE=worker
-      - SPARK_MASTER_URL=spark://spark-master:7077
-
   app:
     build:
       context: ..
