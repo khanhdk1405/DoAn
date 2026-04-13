@@ -13,8 +13,24 @@ from .schema import AlertRecord, DecisionRecord, TransferEvent
 
 
 def load_model_bundle() -> tuple[Any, list[str]]:
-    bundle = joblib.load(PATHS.model_bundle)
-    return bundle["model"], list(bundle["features"])
+    # Cache the loaded model bundle in-memory to avoid repeated disk loads
+    # and enable parallel predict if supported by the model implementation.
+    global _CACHED_MODEL_BUNDLE
+    try:
+        _CACHED_MODEL_BUNDLE
+    except NameError:
+        _CACHED_MODEL_BUNDLE = None
+
+    if _CACHED_MODEL_BUNDLE is None:
+        bundle = joblib.load(PATHS.model_bundle)
+        # if model exposes n_jobs, set to use all CPUs for faster inference
+        try:
+            setattr(bundle["model"], "n_jobs", -1)
+        except Exception:
+            pass
+        _CACHED_MODEL_BUNDLE = bundle
+
+    return _CACHED_MODEL_BUNDLE["model"], list(_CACHED_MODEL_BUNDLE["features"])
 
 
 def load_threshold_config() -> dict[str, Any]:
