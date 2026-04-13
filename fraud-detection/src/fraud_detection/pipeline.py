@@ -104,14 +104,19 @@ def publish_live_dataset(force_regenerate: bool = False) -> dict[str, Any]:
     return {"published_live_messages": published, "live_rows": int(len(live))}
 
 
-def run_online_scoring(max_messages: int | None = None, batch_size: int | None = 32) -> dict[str, Any]:
+def run_online_scoring(max_messages: int | None = None, batch_size: int | str | None = 32) -> dict[str, Any]:
     """
-    Run online scoring over the live topic.
+    Run online scoring over the live topic with optional auto-batch calibration.
 
-    To reduce inference overhead, features are previewed sequentially and events are ingested
-    immediately after previewing. Scoring is performed in batches using the model's
-    `predict_proba` to amortize model overhead while preserving per-event feature semantics.
+    - If `batch_size` is an integer, it will be used for batch predictions.
+    - If `batch_size == 'auto'`, the pipeline will calibrate using a small sample
+      and pick the fastest batch size among candidates.
+
+    The function preserves sequential feature preview semantics (preview before ingest)
+    and ingests each event immediately so graph state updates affect subsequent previews.
     """
+    import time
+
     topic = _live_topic()
     graph = _graph_store()
     threshold = float(load_threshold_config()["best_threshold"])
@@ -125,6 +130,41 @@ def run_online_scoring(max_messages: int | None = None, batch_size: int | None =
 
     # caching model and feature columns for batch prediction
     model, model_columns = load_model_bundle()
+
+    # Calibration: if requested, measure several candidate batch sizes on a small sample
+    if batch_size == "auto":
+        sample_n = min(64, len(records))
+        if sample_n <= 1:
+            batch_size = 1
+        else:
+            # preview features for sample without ingesting
+            sample_payloads = records[:sample_n]
+            sample_features = [graph.preview_features(TransferEvent.from_mapping(p)) for p in sample_payloads]
+            df_sample = pd.DataFrame(sample_features, columns=model_columns).fillna(0)
+
+            candidates = [8, 16, 32, 64, 128]
+            candidates = [c for c in candidates if c <= max(1, sample_n)]
+            best_bs = candidates[0]
+            best_time_per_record = float("inf")
+
+            for c in candidates:
+                start = time.time()
+                # do a single predict pass chunked by c
+                for i in range(0, sample_n, c):
+                    chunk = df_sample.iloc[i : i + c][model_columns]
+                    raw = model.predict_proba(chunk)[:, 1]
+                    _ = blend_risk_scores(raw, chunk)
+                elapsed = time.time() - start
+                tpr = elapsed / sample_n
+                if tpr < best_time_per_record:
+                    best_time_per_record = tpr
+                    best_bs = c
+
+            batch_size = best_bs
+
+    # default fallback
+    if batch_size is None:
+        batch_size = 32
 
     events_batch: list[TransferEvent] = []
     feature_rows: list[dict[str, Any]] = []
@@ -170,7 +210,7 @@ def run_online_scoring(max_messages: int | None = None, batch_size: int | None =
         events_batch.append(event)
         feature_rows.append(feature_row)
 
-        if batch_size is not None and len(feature_rows) >= batch_size:
+        if batch_size is not None and len(feature_rows) >= int(batch_size):
             flush_batch()
 
     # flush any remaining items
